@@ -1,0 +1,9 @@
+# Optional dependencies for headless / always-on local microphone wake word
+# Install with: pip install -r requirements-voice.txt
+sounddevice>=0.5.0
+numpy>=1.26.0
+openwakeword>=0.6.0
+# Optional alternative wake-word engine (requires PICOVOICE_ACCESS_KEY):
+# pvporcupine>=3.0.0
+# Optional local Whisper STT:
+# faster-whisper>=1.0.3
