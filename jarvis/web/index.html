@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarvis — Voice Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='32%25' r='68%25'%3E%3Cstop offset='0%25' stop-color='%23e0f4ff'/%3E%3Cstop offset='48%25' stop-color='%233aa4f4'/%3E%3Cstop offset='100%25' stop-color='%230d5fa3'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <meta name="description" content="Jarvis is a cross-platform voice assistant with wake-word activation, tool-calling actions, and a calm conversational Sky-inspired voice orb." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Minimal Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-name">JARVIS</span>
+        <span id="provider-label" class="provider-label">connecting…</span>
+      </div>
+
+      <nav class="top-actions" aria-label="Workspace controls">
+        <button id="btn-open-activity" class="icon-btn" type="button" title="Activity & Transcript" aria-label="Open activity and transcript">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
+        <button id="btn-open-workspace" class="icon-btn" type="button" title="Timers, Reminders & Notes" aria-label="Open timers, reminders, and notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span id="timer-badge" class="badge hidden">0</span>
+        </button>
+        <button id="btn-toggle-theme" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle light or dark theme">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="btn-open-settings" class="icon-btn" type="button" title="Settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Center Voice Stage -->
+    <main class="voice-stage">
+      <h1 class="sr-only">Jarvis Voice Assistant</h1>
+
+      <button id="orb-trigger" class="orb-trigger" type="button" aria-label="Tap to speak with Jarvis or interrupt">
+        <canvas id="sky-orb" width="680" height="680"></canvas>
+      </button>
+
+      <div class="stage-copy">
+        <p id="status-caption" class="status-caption">Tap the orb or enable wake word</p>
+        <p id="live-subtitle" class="live-subtitle"></p>
+      </div>
+
+      <!-- Inline Confirmation Prompt (only visible for sensitive actions) -->
+      <div id="confirm-bar" class="confirm-bar hidden" role="alertdialog" aria-live="assertive">
+        <p id="confirm-prompt" class="confirm-prompt"></p>
+        <div class="confirm-buttons">
+          <button id="btn-confirm-yes" class="pill-btn primary" type="button">Yes, do it</button>
+          <button id="btn-confirm-no" class="pill-btn" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Latest Action Chip (brief unobtrusive confirmation) -->
+      <div id="action-toast" class="action-toast hidden" aria-live="polite"></div>
+
+      <!-- Live Timer Strip (only visible when timers are running) -->
+      <div id="active-timer-strip" class="timer-strip hidden"></div>
+    </main>
+
+    <!-- Bottom Floating Dock -->
+    <footer class="control-dock-wrap">
+      <div class="control-dock">
+        <button id="btn-wake-toggle" class="dock-btn" type="button" title="Toggle 'Jarvis' wake-word listening" aria-pressed="false" aria-label="Toggle wake word listening">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"></path>
+            <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"></path>
+          </svg>
+        </button>
+
+        <button id="btn-mic" class="dock-btn mic-btn" type="button" title="Talk to Jarvis (Space)" aria-label="Start speaking or interrupt">
+          <svg id="mic-icon-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+          <svg id="mic-icon-stop" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+          </svg>
+        </button>
+
+        <form id="command-form" class="command-form" autocomplete="off">
+          <input
+            id="command-input"
+            type="text"
+            placeholder="Ask Jarvis or type a command…"
+            aria-label="Command input"
+          />
+          <button id="btn-send" class="dock-btn send-btn" type="submit" title="Send command" aria-label="Send command">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+
+        <button id="btn-reset" class="dock-btn" type="button" title="Clear conversation" aria-label="Reset conversation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+      <p id="dock-hint" class="dock-hint">Press Space or say “Jarvis” when wake word is on</p>
+    </footer>
+  </div>
+
+  <!-- Drawer Scrim -->
+  <div id="drawer-scrim" class="drawer-scrim hidden"></div>
+
+  <!-- Activity & Transcript Drawer -->
+  <aside id="drawer-activity" class="drawer hidden" aria-label="Activity and transcript">
+    <div class="drawer-header">
+      <h2>Activity</h2>
+      <button class="icon-btn drawer-close" data-close="drawer-activity" type="button" aria-label="Close activity drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="quick-prompts">
+        <button class="chip" type="button" data-prompt="What time is it?">What time is it?</button>
+        <button class="chip" type="button" data-prompt="Check system stats">System stats</button>
+        <button class="chip" type="button" data-prompt="What's the weather in Bengaluru?">Weather</button>
+        <button class="chip" type="button" data-prompt="Set a 2 minute timer">2 min timer</button>
+        <button class="chip" type="button" data-prompt="Check git status">Git status</button>
+        <button class="chip" type="button" data-prompt="Tell me the latest tech news">Tech news</button>
+      </div>
+      <div id="transcript-list" class="transcript-list"></div>
+    </div>
+  </aside>
+
+  <!-- Workspace Drawer (Timers, Reminders, Notes) -->
+  <aside id="drawer-workspace" class="drawer hidden" aria-label="Timers, reminders, and notes">
+    <div class="drawer-header">
+      <h2>Workspace</h2>
+      <button class="icon-btn drawer-close" data-close="drawer-workspace" type="button" aria-label="Close workspace drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <h3>Active Timers</h3>
+        <div id="workspace-timers" class="item-list"></div>
+      </section>
+
+      <section class="drawer-section">
+        <h3>Reminders</h3>
+        <form id="reminder-form" class="inline-add">
+          <input id="reminder-input" type="text" placeholder="Add a reminder…" />
+          <button class="pill-btn small" type="submit">Add</button>
+        </form>
+        <div id="workspace-reminders" class="item-list"></div>
+      </section>
+
+      <section class="drawer-section">
+        <h3>Notes</h3>
+        <form id="note-form" class="inline-add stacked">
+          <input id="note-title-input" type="text" placeholder="Title" />
+          <input id="note-content-input" type="text" placeholder="Write a quick note…" />
+          <button class="pill-btn small" type="submit">Save note</button>
+        </form>
+        <div id="workspace-notes" class="item-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Settings Drawer -->
+  <aside id="drawer-settings" class="drawer hidden" aria-label="Settings">
+    <div class="drawer-header">
+      <h2>Settings</h2>
+      <button class="icon-btn drawer-close" data-close="drawer-settings" type="button" aria-label="Close settings drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <form id="settings-form" class="settings-form">
+        <label class="field">
+          <span>AI Provider</span>
+          <select id="setting-provider">
+            <option value="auto">Auto (OpenAI → Gemini → Ollama → Offline)</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="ollama">Local Ollama</option>
+            <option value="fallback">Offline Action Router</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Voice Engine</span>
+          <select id="setting-tts-provider">
+            <option value="edge">Edge Neural TTS (Free, Sky-like)</option>
+            <option value="openai">OpenAI TTS (Requires API key)</option>
+            <option value="browser">Browser Speech Synthesis</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Edge Neural Voice</span>
+          <select id="setting-edge-voice"></select>
+        </label>
+
+        <label class="field">
+          <span>OpenAI Voice</span>
+          <select id="setting-openai-voice"></select>
+        </label>
+
+        <label class="field">
+          <span>Wake Word</span>
+          <input id="setting-wake-word" type="text" placeholder="jarvis" />
+        </label>
+
+        <label class="field">
+          <span>Your Name</span>
+          <input id="setting-user-name" type="text" placeholder="Optional" />
+        </label>
+
+        <label class="field">
+          <span>Default Weather City</span>
+          <input id="setting-default-city" type="text" placeholder="e.g., Bengaluru" />
+        </label>
+
+        <label class="field checkbox-field">
+          <input id="setting-continuous" type="checkbox" checked />
+          <span>Continuous conversation (re-listen after speaking)</span>
+        </label>
+
+        <label class="field checkbox-field">
+          <input id="setting-chimes" type="checkbox" checked />
+          <span>Subtle wake & confirmation sound cues</span>
+        </label>
+
+        <button class="pill-btn primary full" type="submit">Save preferences</button>
+        <p id="settings-status" class="muted-note"></p>
+      </form>
+
+      <section class="drawer-section">
+        <h3>Runtime Status</h3>
+        <div id="provider-status-list" class="status-rows"></div>
+      </section>
+
+      <section class="drawer-section">
+        <h3>Available Actions (<span id="tools-count">0</span>)</h3>
+        <div id="tools-catalog" class="tools-catalog"></div>
+      </section>
+    </div>
+  </aside>
+
+  <script src="/static/js/orb.js"></script>
+  <script src="/static/js/audio.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
